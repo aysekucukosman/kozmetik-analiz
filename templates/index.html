@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Sonucu — KozmetikGüvenlik</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#2c3e50;">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-flask me-2"></i>KozmetikGüvenlik</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Giriş</a></li>
+                <li class="nav-item"><a class="nav-link" href="/anasayfa">Analiz Yap</a></li>
+                <li class="nav-item"><a class="nav-link" href="/istatistik">Geçmiş</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <!-- ── Puan Kartı ── -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-9">
+            <div class="card p-4 p-md-5 text-center">
+                <h3 class="fw-bold mb-4">Güvenlik Analizi Sonucu</h3>
+
+                {% if analysis.product_type %}
+                <span class="badge bg-secondary mb-3 px-3 py-2" style="font-size:.85rem;">
+                    <i class="fas fa-tag me-1"></i>{{ analysis.product_type }}
+                </span>
+                {% endif %}
+
+                <!-- SVG Puan Çemberi -->
+                <div class="d-flex justify-content-center mb-3">
+                    <svg viewBox="0 0 36 36" class="circular-chart" width="190" height="190">
+                        <path class="circle-bg"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831
+                                         a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="circle {{ score_class }}"
+                              stroke-dasharray="{{ analysis.safety_score }}, 100"
+                              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831
+                                         a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <text x="18" y="17.5" class="score-number">{{ analysis.safety_score }}</text>
+                        <text x="18" y="22.5" class="score-unit">/100</text>
+                    </svg>
+                </div>
+
+                <h4 style="color:{{ score_color }};">
+                    <i class="{{ score_icon }} me-2"></i>{{ score_label }}
+                </h4>
+
+                <!-- İçerik Sayıları -->
+                <div class="row g-3 mt-3">
+                    <div class="col-4">
+                        <div class="stat-box" style="background:#d5f5e3;">
+                            <h3 class="fw-bold mb-0" style="color:#27ae60;">{{ guvenli_count }}</h3>
+                            <small class="text-muted">Güvenli</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box" style="background:#fef9e7;">
+                            <h3 class="fw-bold mb-0" style="color:#f39c12;">{{ dikkatli_count }}</h3>
+                            <small class="text-muted">Dikkatli</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box" style="background:#fadbd8;">
+                            <h3 class="fw-bold mb-0" style="color:#e74c3c;">{{ riskli_count }}</h3>
+                            <small class="text-muted">Riskli</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Özet & Öneri ── -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-file-alt text-primary me-2"></i>Genel Değerlendirme
+                </h5>
+                <p class="mb-0">{{ analysis.summary or 'Özet bilgisi mevcut değil.' }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-lightbulb text-warning me-2"></i>Kullanım Önerisi
+                </h5>
+                <p class="mb-0">{{ analysis.recommendation or 'Öneri bilgisi mevcut değil.' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── İçerik Maddeleri Tablosu ── -->
+    <div class="card p-4 mb-4">
+        <h5 class="fw-bold mb-4">
+            <i class="fas fa-list-ul text-primary me-2"></i>İçerik Maddeleri Detayı
+        </h5>
+
+        {% if analysis.ingredients %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-ingredients">
+                    <tr>
+                        <th style="width:40px;">#</th>
+                        <th>INCI Adı</th>
+                        <th>Türkçe Adı</th>
+                        <th style="width:160px;">Risk Seviyesi</th>
+                        <th>Değerlendirme</th>
+                        <th>Referans</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ing in analysis.ingredients %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td><strong>{{ ing.name }}</strong></td>
+                        <td>{{ ing.turkish_name or '—' }}</td>
+                        <td>
+                            {% if ing.risk_level == 'güvenli' %}
+                                <span class="badge bg-success px-3 py-2">
+                                    <i class="fas fa-check me-1"></i>Güvenli
+                                </span>
+                            {% elif ing.risk_level == 'dikkatli kullan' %}
+                                <span class="badge bg-warning text-dark px-3 py-2">
+                                    <i class="fas fa-exclamation me-1"></i>Dikkatli Kullan
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger px-3 py-2">
+                                    <i class="fas fa-times me-1"></i>Riskli
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ ing.reason or '—' }}</small></td>
+                        <td><small class="text-muted">{{ ing.regulation or '—' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-warning mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            İçerik maddesi tespit edilemedi. Fotoğrafın "Ingredients" bölümünü net gösterdiğinden emin olun.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── OCR Ham Çıktı ── -->
+    <div class="card p-4 mb-5">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-align-left text-secondary me-2"></i>OCR Ham Metin Çıktısı
+            </h5>
+            <button class="btn btn-sm btn-outline-secondary"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#ocrCollapse">
+                <i class="fas fa-eye me-1"></i>Göster / Gizle
+            </button>
+        </div>
+        <div class="collapse mt-3" id="ocrCollapse">
+            <pre class="ocr-output">{{ analysis.ocr_text or 'OCR metni bulunamadı.' }}</pre>
+        </div>
+    </div>
+
+    <!-- ── Aksiyon Butonları ── -->
+    <div class="text-center">
+        <a href="/anasayfa" class="btn btn-primary btn-lg px-5 me-3">
+            <i class="fas fa-plus me-2"></i>Yeni Analiz
+        </a>
+        <a href="/istatistik" class="btn btn-outline-secondary btn-lg px-5">
+            <i class="fas fa-history me-2"></i>Geçmiş Analizler
+        </a>
+    </div>
+
+</div>
+
+<footer class="py-3 text-center text-muted mt-5" style="background:#f8f9fa;">
+    <small>TÜBİTAK 2209-A &bull; Kozmetik Ürünlerde Fotoğraf Tabanlı Otomatik Güvenlik Puanlama Sistemi</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

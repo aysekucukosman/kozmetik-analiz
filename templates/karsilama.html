@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KozmetikGüvenlik — TÜBİTAK 2209-A</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#2c3e50;">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-flask me-2"></i>KozmetikGüvenlik</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="/">Giriş</a></li>
+                <li class="nav-item"><a class="nav-link" href="/anasayfa">Analiz Yap</a></li>
+                <li class="nav-item"><a class="nav-link" href="/istatistik">Geçmiş</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero text-white text-center">
+    <div class="container">
+        <span class="badge bg-warning text-dark px-3 py-2 mb-4" style="font-size:.85rem; border-radius:20px;">
+            <i class="fas fa-award me-1"></i> TÜBİTAK 2209-A Araştırma Projesi
+        </span>
+        <h1 class="display-4 fw-bold mb-3">
+            Kozmetik Ürününüz<br>Ne Kadar Güvenli?
+        </h1>
+        <p class="lead mb-5 opacity-90" style="max-width:600px; margin:0 auto 2rem;">
+            Etiket fotoğrafı yükleyin — OCR ve Claude yapay zekâsı içerikleri analiz etsin,<br>
+            AB Direktifi ve EWG/FDA kriterlerine göre güvenlik puanınızı anında öğrenin.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="/anasayfa" class="btn btn-warning btn-lg px-5 fw-bold" style="border-radius:30px;">
+                <i class="fas fa-camera me-2"></i>Analiz Başlat
+            </a>
+            <a href="/istatistik" class="btn btn-outline-light btn-lg px-5" style="border-radius:30px;">
+                <i class="fas fa-chart-bar me-2"></i>Geçmiş Analizler
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Nasıl Çalışır -->
+<section class="py-5 mt-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Nasıl Çalışır?</h2>
+            <p class="text-muted">Üç adımda kozmetik güvenlik analizi</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon-wrap mb-3" style="background:#ebf5fb;">
+                        <i class="fas fa-camera fa-2x" style="color:#3498db;"></i>
+                    </div>
+                    <h5 class="fw-bold">1. Fotoğraf Yükle</h5>
+                    <p class="text-muted mb-0">
+                        Ürünün "Ingredients" (İçindekiler) bölümünün net bir fotoğrafını sisteme yükleyin.
+                        PNG, JPG ve diğer formatlar desteklenir.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon-wrap mb-3" style="background:#f5eef8;">
+                        <i class="fas fa-file-alt fa-2x" style="color:#9b59b6;"></i>
+                    </div>
+                    <h5 class="fw-bold">2. OCR ile Metin Çıkar</h5>
+                    <p class="text-muted mb-0">
+                        Tesseract OCR motoru fotoğraftaki içerik maddelerini dijital metne dönüştürür;
+                        Türkçe ve İngilizce destekler.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon-wrap mb-3" style="background:#eafaf1;">
+                        <i class="fas fa-robot fa-2x" style="color:#27ae60;"></i>
+                    </div>
+                    <h5 class="fw-bold">3. Yapay Zekâ Değerlendirir</h5>
+                    <p class="text-muted mb-0">
+                        Claude AI her maddeyi EC 1223/2009 ve EWG/FDA kriterlerine göre sınıflandırır;
+                        0-100 güvenlik puanı hesaplar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Kriterler Şeridi -->
+<section class="py-5 text-white text-center" style="background:#2c3e50;">
+    <div class="container">
+        <h3 class="fw-bold mb-4">Kullanılan Güvenlik Kriterleri</h3>
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="display-6 fw-bold" style="color:#3498db;">EC<br>1223/2009</div>
+                    <div class="mt-2 opacity-75">Avrupa Kozmetik Direktifi</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="display-6 fw-bold" style="color:#27ae60;">EWG<br>Skin Deep</div>
+                    <div class="mt-2 opacity-75">Çevre Çalışma Grubu</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="display-6 fw-bold" style="color:#e74c3c;">FDA<br>21 CFR</div>
+                    <div class="mt-2 opacity-75">ABD Gıda ve İlaç İdaresi</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3">
+                    <div class="display-6 fw-bold" style="color:#f39c12;">0 — 100</div>
+                    <div class="mt-2 opacity-75">Güvenlik Puanlama Sistemi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Puan Açıklaması -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Puan Skalası</h2>
+            <p class="text-muted">Güvenlik puanı ne anlama gelir?</p>
+        </div>
+        <div class="row g-3 justify-content-center">
+            <div class="col-md-3 col-6">
+                <div class="card p-3 text-center h-100" style="border-left:5px solid #27ae60;">
+                    <div class="fw-bold fs-4" style="color:#27ae60;">80 – 100</div>
+                    <div class="fw-semibold">Güvenli</div>
+                    <small class="text-muted">İçerikler büyük ölçüde güvenli</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card p-3 text-center h-100" style="border-left:5px solid #2ecc71;">
+                    <div class="fw-bold fs-4" style="color:#2ecc71;">60 – 79</div>
+                    <div class="fw-semibold">İyi</div>
+                    <small class="text-muted">Az sayıda dikkat gerektiren madde</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card p-3 text-center h-100" style="border-left:5px solid #f39c12;">
+                    <div class="fw-bold fs-4" style="color:#f39c12;">40 – 59</div>
+                    <div class="fw-semibold">Dikkatli Kullanın</div>
+                    <small class="text-muted">Belirli risk faktörleri mevcut</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card p-3 text-center h-100" style="border-left:5px solid #e74c3c;">
+                    <div class="fw-bold fs-4" style="color:#e74c3c;">0 – 39</div>
+                    <div class="fw-semibold">Riskli</div>
+                    <small class="text-muted">Birden fazla problemli madde içeriyor</small>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="/anasayfa" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-camera me-2"></i>Hemen Analiz Et
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4 text-center text-muted" style="background:#f8f9fa;">
+    <div class="container">
+        <p class="mb-1 fw-semibold">TÜBİTAK 2209-A — Kozmetik Ürünlerde Fotoğraf Tabanlı Otomatik Güvenlik Puanlama Sistemi</p>
+        <p class="mb-0 small">OCR ve Yapay Zekâ Entegrasyonu &bull; Ayşe Küçükosman &bull; 2024</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

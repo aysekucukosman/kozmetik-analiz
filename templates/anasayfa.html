@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Yap — KozmetikGüvenlik</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#2c3e50;">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-flask me-2"></i>KozmetikGüvenlik</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Giriş</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/anasayfa">Analiz Yap</a></li>
+                <li class="nav-item"><a class="nav-link" href="/istatistik">Geçmiş</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <!-- Flash mesajları -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Kozmetik Ürün Analizi</h2>
+                <p class="text-muted">İçeriklerin yazılı olduğu etiketin net fotoğrafını yükleyin</p>
+            </div>
+
+            <div class="card p-4 p-md-5">
+                <form action="/analiz" method="POST" enctype="multipart/form-data" id="uploadForm">
+
+                    <!-- Yükleme Alanı -->
+                    <div class="upload-area" id="uploadArea">
+                        <div id="uploadPrompt">
+                            <i class="fas fa-cloud-upload-alt fa-4x mb-3" style="color:#3498db;"></i>
+                            <h5 class="fw-semibold">Fotoğraf yüklemek için tıklayın</h5>
+                            <p class="text-muted mb-1">veya dosyayı buraya sürükleyip bırakın</p>
+                            <small class="text-muted">PNG, JPG, JPEG, BMP, TIFF &bull; Maks. 16 MB</small>
+                        </div>
+                        <div id="previewBox" style="display:none;">
+                            <img id="imgPreview" src="" alt="Önizleme"
+                                 class="img-fluid rounded mb-3" style="max-height:280px;">
+                            <p class="text-success mb-0">
+                                <i class="fas fa-check-circle me-1"></i>
+                                <span id="fileNameLabel"></span>
+                            </p>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="changeBtn">
+                                <i class="fas fa-redo me-1"></i>Değiştir
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="dosya" name="dosya" accept="image/*" style="display:none;" required>
+
+                    <!-- İpuçları -->
+                    <div class="mt-4 p-3 rounded" style="background:#f8f9fa;">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>İyi Sonuç İçin İpuçları
+                        </h6>
+                        <ul class="text-muted small mb-0">
+                            <li>"Ingredients" veya "İçindekiler" bölümünü içeren yüzü fotoğraflayın.</li>
+                            <li>İyi ışık altında, bulanık olmayan bir fotoğraf çekin.</li>
+                            <li>Mümkünse yazıların tamamı kare içinde kalsın.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Gönder -->
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="fas fa-search me-2"></i>Analiz Et
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Yükleniyor -->
+            <div id="loadingCard" style="display:none;" class="card p-4 mt-4 text-center">
+                <div class="spinner-border text-primary mb-3" style="width:3rem;height:3rem;" role="status"></div>
+                <h5 class="fw-bold mb-1">Analiz Yapılıyor…</h5>
+                <p class="text-muted mb-3">OCR ve yapay zekâ analizi birkaç saniye sürebilir.</p>
+                <div class="progress" style="height:6px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary w-100"></div>
+                </div>
+                <small class="text-muted mt-2">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Sayfayı kapatmayın.
+                </small>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer class="py-3 text-center text-muted mt-5" style="background:#f8f9fa;">
+    <small>TÜBİTAK 2209-A &bull; Kozmetik Ürünlerde Fotoğraf Tabanlı Otomatik Güvenlik Puanlama Sistemi</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const uploadArea   = document.getElementById('uploadArea');
+const fileInput    = document.getElementById('dosya');
+const previewBox   = document.getElementById('previewBox');
+const uploadPrompt = document.getElementById('uploadPrompt');
+const imgPreview   = document.getElementById('imgPreview');
+const fileNameLbl  = document.getElementById('fileNameLabel');
+const changeBtn    = document.getElementById('changeBtn');
+const uploadForm   = document.getElementById('uploadForm');
+const submitBtn    = document.getElementById('submitBtn');
+const loadingCard  = document.getElementById('loadingCard');
+
+function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+        imgPreview.src = e.target.result;
+        fileNameLbl.textContent = file.name;
+        uploadPrompt.style.display = 'none';
+        previewBox.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+uploadArea.addEventListener('click', e => {
+    if (e.target === changeBtn || changeBtn.contains(e.target)) return;
+    fileInput.click();
+});
+
+changeBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    fileInput.value = '';
+    previewBox.style.display = 'none';
+    uploadPrompt.style.display = 'block';
+    fileInput.click();
+});
+
+fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) showPreview(fileInput.files[0]);
+});
+
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        showPreview(file);
+    }
+});
+
+uploadForm.addEventListener('submit', () => {
+    if (fileInput.files.length > 0) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analiz Ediliyor…';
+        loadingCard.style.display = 'block';
+        loadingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+});
+</script>
+</body>
+</html>

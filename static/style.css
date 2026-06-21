@@ -1,0 +1,153 @@
+/* ===== Base ===== */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f4f8;
+    color: #2c3e50;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* ===== Navbar ===== */
+.navbar { box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+.navbar-brand { font-weight: 700; font-size: 1.25rem; letter-spacing: 0.5px; }
+
+/* ===== Hero ===== */
+.hero {
+    background: linear-gradient(135deg, #1a252f 0%, #2c3e50 50%, #2980b9 100%);
+    padding: 90px 0 100px;
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+    margin-bottom: -40px;
+}
+
+/* ===== Cards ===== */
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.11); }
+
+/* ===== Upload area ===== */
+.upload-area {
+    border: 3px dashed #3498db;
+    border-radius: 14px;
+    padding: 60px 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #fff;
+}
+.upload-area:hover, .upload-area.dragover {
+    border-color: #1a6fa3;
+    background: #ebf5fb;
+}
+
+/* ===== Score circle ===== */
+.circular-chart { display: block; margin: 0 auto; }
+.circle-bg {
+    fill: none;
+    stroke: #ecf0f1;
+    stroke-width: 3.8;
+}
+.circle {
+    fill: none;
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    animation: score-draw 1.2s ease-out forwards;
+}
+.score-excellent { stroke: #27ae60; }
+.score-good      { stroke: #2ecc71; }
+.score-caution   { stroke: #f39c12; }
+.score-danger    { stroke: #e74c3c; }
+
+@keyframes score-draw {
+    from { stroke-dasharray: 0 100; }
+}
+
+.score-number {
+    fill: #2c3e50;
+    font-size: 7.5px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    font-weight: bold;
+}
+.score-unit {
+    fill: #7f8c8d;
+    font-size: 2.8px;
+    text-anchor: middle;
+}
+
+/* ===== Stat boxes ===== */
+.stat-box {
+    border-radius: 12px;
+    padding: 18px 12px;
+    text-align: center;
+}
+.stat-box h3 { margin-bottom: 2px; font-size: 2rem; }
+
+/* ===== Table ===== */
+.table-ingredients thead th {
+    background-color: #2c3e50;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+}
+.table-hover tbody tr:hover { background-color: #f8f9fa; }
+
+/* ===== Badges ===== */
+.badge { font-size: 0.78rem; font-weight: 600; }
+
+/* ===== Buttons ===== */
+.btn-primary {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    border: none;
+    border-radius: 30px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2980b9, #1f618d);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(41,128,185,0.4);
+}
+.btn-outline-primary { border-radius: 30px; font-weight: 600; }
+.btn-outline-secondary { border-radius: 30px; font-weight: 600; }
+
+/* ===== Feature icon circle ===== */
+.feature-icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+/* ===== Footer ===== */
+footer { border-top: 1px solid #dee2e6; }
+
+/* ===== OCR pre block ===== */
+pre.ocr-output {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* ===== Responsive tweaks ===== */
+@media (max-width: 576px) {
+    .hero { padding: 60px 0 80px; }
+    .upload-area { padding: 40px 16px; }
+}

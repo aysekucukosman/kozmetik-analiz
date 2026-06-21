@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geçmiş Analizler — KozmetikGüvenlik</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#2c3e50;">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="fas fa-flask me-2"></i>KozmetikGüvenlik</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Giriş</a></li>
+                <li class="nav-item"><a class="nav-link" href="/anasayfa">Analiz Yap</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/istatistik">Geçmiş</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="d-flex align-items-center justify-content-between mb-5 flex-wrap gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Geçmiş Analizler</h2>
+            <p class="text-muted mb-0">Sisteme yüklenen tüm analizlerin özeti</p>
+        </div>
+        <a href="/anasayfa" class="btn btn-primary px-4">
+            <i class="fas fa-plus me-2"></i>Yeni Analiz
+        </a>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-md-3">
+            <div class="card p-4 text-center h-100">
+                <div class="display-5 fw-bold text-primary mb-1">{{ total }}</div>
+                <p class="text-muted mb-0">Toplam Analiz</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-4 text-center h-100">
+                <div class="display-5 fw-bold mb-1"
+                     style="color:{% if avg_score >= 80 %}#27ae60{% elif avg_score >= 60 %}#2ecc71{% elif avg_score >= 40 %}#f39c12{% else %}#e74c3c{% endif %};">
+                    {{ avg_score }}
+                </div>
+                <p class="text-muted mb-0">Ortalama Puan</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-4 text-center h-100">
+                <div class="display-5 fw-bold mb-1" style="color:#27ae60;">{{ safe_count }}</div>
+                <p class="text-muted mb-0">Güvenli Ürün (≥ 80)</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card p-4 text-center h-100">
+                <div class="display-5 fw-bold mb-1" style="color:#e74c3c;">{{ risky_count }}</div>
+                <p class="text-muted mb-0">Riskli Ürün (< 40)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analiz Tablosu -->
+    {% if analyses %}
+    <div class="card p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-ingredients">
+                    <tr>
+                        <th>Dosya</th>
+                        <th style="width:90px;">Puan</th>
+                        <th style="width:130px;">Durum</th>
+                        <th>Ürün Tipi</th>
+                        <th>Özet</th>
+                        <th style="width:120px;"></th>
+                        <th style="width:50px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in analyses %}
+                    <tr id="row-{{ a.id }}">
+                        <td>
+                            <i class="fas fa-image text-muted me-2"></i>
+                            <span class="text-truncate" style="max-width:140px; display:inline-block; vertical-align:middle;">
+                                {{ a.filename }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="fw-bold fs-5"
+                                  style="color:{% if a.safety_score >= 80 %}#27ae60{% elif a.safety_score >= 60 %}#2ecc71{% elif a.safety_score >= 40 %}#f39c12{% else %}#e74c3c{% endif %};">
+                                {{ a.safety_score }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if a.safety_score >= 80 %}
+                                <span class="badge bg-success">Güvenli</span>
+                            {% elif a.safety_score >= 60 %}
+                                <span class="badge bg-info text-dark">İyi</span>
+                            {% elif a.safety_score >= 40 %}
+                                <span class="badge bg-warning text-dark">Dikkatli</span>
+                            {% else %}
+                                <span class="badge bg-danger">Riskli</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ a.product_type or '—' }}</small></td>
+                        <td>
+                            <small class="text-muted">
+                                {% if a.summary %}
+                                    {{ a.summary[:75] }}{% if a.summary|length > 75 %}…{% endif %}
+                                {% else %}—{% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <a href="/sonuc/{{ a.id }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>Görüntüle
+                            </a>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    onclick="silOnay({{ a.id }}, '{{ a.filename }}')"
+                                    title="Sil">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                            <form id="sil-form-{{ a.id }}"
+                                  action="/analiz-sil/{{ a.id }}"
+                                  method="POST"
+                                  style="display:none;">
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4" style="color:#bdc3c7;">
+            <i class="fas fa-inbox fa-5x"></i>
+        </div>
+        <h4 class="text-muted fw-semibold">Henüz analiz yapılmadı</h4>
+        <p class="text-muted">İlk kozmetik ürün analizinizi başlatın.</p>
+        <a href="/anasayfa" class="btn btn-primary btn-lg px-5 mt-2">
+            <i class="fas fa-camera me-2"></i>İlk Analizini Yap
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<footer class="py-3 text-center text-muted mt-5" style="background:#f8f9fa;">
+    <small>TÜBİTAK 2209-A &bull; Kozmetik Ürünlerde Fotoğraf Tabanlı Otomatik Güvenlik Puanlama Sistemi</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function silOnay(id, dosyaAdi) {
+    if (confirm('"' + dosyaAdi + '" analizini silmek istediğinizden emin misiniz?\nBu işlem geri alınamaz.')) {
+        document.getElementById('sil-form-' + id).submit();
+    }
+}
+</script>
+</body>
+</html>
